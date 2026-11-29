@@ -32,10 +32,6 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: 獲取今日日期
-        id: date_step
-        run: echo "today=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
-
       - name: 📦 安裝依賴
         run: pip install -r requirements.txt
 
