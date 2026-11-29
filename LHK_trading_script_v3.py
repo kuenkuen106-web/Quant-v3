@@ -361,18 +361,30 @@ print(f"💰 目前資金 ${EQUITY:,.0f} → 每倉 ${POSITION_SIZE:,.0f}")
 # MODULE 5 — 換倉判斷 + 指令
 # =============================================================================
 # _prev = closes.index[-2] if len(closes.index) >= 2 else None
+REBAL_STATE = os.path.join(OUTPUT_DIR, "last_rebalance.json")
+_last_ym = None
+if os.path.exists(REBAL_STATE):
+    try:
+        with open(REBAL_STATE, "r", encoding="utf-8") as f:
+            _last_ym = json.load(f).get("ym")
+    except Exception:
+        _last_ym = None
+
 _cur_ym = today_str[:7]
-_done = any(RS_TAG in t.get('tag', '') and (
-            str(t.get('date', ''))[:7] == _cur_ym or
-            str(t.get('close_date', ''))[:7] == _cur_ym)
-            for t in trade_history)
+_done = (_last_ym == _cur_ym) or any(
+    RS_TAG in t.get('tag', '') and (
+        str(t.get('date', ''))[:7] == _cur_ym or
+        str(t.get('close_date', ''))[:7] == _cur_ym)
+    for t in trade_history)
 IS_REBAL = FORCE_REBALANCE or (not _done and len(trade_history) > 0)
 
-print(f"🔎 JP_SESSION={os.environ.get('JP_SESSION','(未設)')} | FORCE={FORCE_REBALANCE} | IS_REBAL={IS_REBAL}")
 if os.environ.get("JP_SESSION", "").lower() == "true" and not FORCE_REBALANCE:
     if IS_REBAL:
         print("⏭️ 日股時段唔換倉（美股價未更新）")
     IS_REBAL = False
+print(f"🔎 JP_SESSION={os.environ.get('JP_SESSION','(未設)')} | FORCE={FORCE_REBALANCE} | IS_REBAL={IS_REBAL}")
+if IS_REBAL and not today_fx:
+    raise SystemExit("❌ 攞唔到 JPY 匯率 → 唔換倉（避免日股全部被略過），明日自動重試")
 if IS_REBAL:
     print(f"🔔 本月（{_cur_ym}）未換倉 → 執行")
 
@@ -463,6 +475,11 @@ if IS_REBAL:
                            'name': info.get('name', tk)})
 
     print(f"🔄 賣 {len(sell_orders)} | 保留 {len(hold_list)} | 買 {len(buy_orders)}")
+    with open(REBAL_STATE, "w", encoding="utf-8") as f:
+        json.dump({"ym": _cur_ym, "date": today_str,
+                "sell": len(sell_orders), "buy": len(buy_orders),
+                "hold": len(hold_list)}, f, ensure_ascii=False, indent=2)
+    print(f"📍 已記錄 {_cur_ym} 換倉")
 else:
     print(f"😴 唔係換倉日。下次：下個月第一個交易日")
 
@@ -526,7 +543,8 @@ if DISCORD_REBAL or DISCORD_WEBHOOK:
         title, color = f"📊 每日監察 ({today_str})", 3447003
 
     try:
-        requests.post(DISCORD_REBAL if IS_REBAL else DISCORD_WEBHOOK, json={"embeds": [{
+        _hook = (DISCORD_REBAL or DISCORD_WEBHOOK) if IS_REBAL else (DISCORD_WEBHOOK or DISCORD_REBAL)
+        requests.post(_hook, json={"embeds": [{
             "title": title, "description": desc[:4000], "color": color,
             "fields": [
                 {"name": "💰 資金", "value": f"${EQUITY:,.0f}", "inline": True},
