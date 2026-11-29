@@ -25,7 +25,9 @@ OUTPUT_DIR = "docs"
 CHARTS_DIR = os.path.join(OUTPUT_DIR, "charts")
 os.makedirs(CHARTS_DIR, exist_ok=True)
 
+#daily
 DISCORD_WEBHOOK = os.environ.get("DISCORD_WEBHOOK_URL", "")
+#rebalance
 DISCORD_REBAL  = os.environ.get("DISCORD_SUMMARY_WEBHOOK", "")
 
 HISTORY_FILE    = os.path.join(OUTPUT_DIR, "rs_trade_history.json")
@@ -183,16 +185,41 @@ def build_watchlist():
     return src
 
 
-if os.path.exists(WATCHLIST_CACHE) and \
-        (time.time() - os.path.getmtime(WATCHLIST_CACHE)) < 86400 * 7:
-    with open(WATCHLIST_CACHE, "r", encoding="utf-8") as f:
-        TICKER_MAP = json.load(f)
-    print(f"⚡ Cache 讀取觀察名單 ({len(TICKER_MAP)} 隻)")
+_wl_built, TICKER_MAP = None, {}
+if os.path.exists(WATCHLIST_CACHE):
+    try:
+        with open(WATCHLIST_CACHE, "r", encoding="utf-8") as f:
+            _raw = json.load(f)
+        _wl_built = _raw.get("_built_at")
+        TICKER_MAP = {k: v for k, v in _raw.items() if not k.startswith("_")}
+    except Exception as e:
+        print(f"⚠️ Watchlist cache 讀取失敗: {e}")
+        TICKER_MAP, _wl_built = {}, None
+
+_stale = True
+if _wl_built and TICKER_MAP:
+    try:
+        _stale = (datetime.date.today() -
+                  datetime.date.fromisoformat(_wl_built)).days >= 7
+    except Exception:
+        _stale = True
+
+if _stale:
+    print("⏳ [1/6] 重建觀察名單...")
+    _new = build_watchlist()
+    if len(_new) > 500:                       # 🛡️ 爬失敗唔好覆蓋舊名單
+        TICKER_MAP = _new
+        _out = dict(TICKER_MAP)
+        _out["_built_at"] = datetime.date.today().isoformat()
+        with open(WATCHLIST_CACHE, "w", encoding="utf-8") as f:
+            json.dump(_out, f, ensure_ascii=False)
+        print(f"💾 名單已更新（{len(TICKER_MAP)} 隻）")
+    elif TICKER_MAP:
+        print(f"⚠️ 只爬到 {len(_new)} 隻 → 保留舊名單（{len(TICKER_MAP)} 隻）")
+    else:
+        raise SystemExit("❌ 觀察名單建立失敗，而且冇舊 cache")
 else:
-    print("⏳ [1/6] 建立觀察名單...")
-    TICKER_MAP = build_watchlist()
-    with open(WATCHLIST_CACHE, "w", encoding="utf-8") as f:
-        json.dump(TICKER_MAP, f, ensure_ascii=False)
+    print(f"⚡ Cache 讀取觀察名單（{len(TICKER_MAP)} 隻，{_wl_built} 建立）")
 
 ALL_TICKERS = list(TICKER_MAP.keys())
 
@@ -333,18 +360,21 @@ print(f"💰 目前資金 ${EQUITY:,.0f} → 每倉 ${POSITION_SIZE:,.0f}")
 # =============================================================================
 # MODULE 5 — 換倉判斷 + 指令
 # =============================================================================
-_prev = closes.index[-2] if len(closes.index) >= 2 else None
-IS_REBAL = FORCE_REBALANCE or (_prev is not None and closes.index[-1].month != _prev.month)
-if IS_REBAL and any(RS_TAG in t.get('tag', '') and t.get('date') == today_str
-                    for t in trade_history):
-    print("⏭️ 今日已換過倉，略過")
-    IS_REBAL = False
+# _prev = closes.index[-2] if len(closes.index) >= 2 else None
+_cur_ym = today_str[:7]
+_done = any(RS_TAG in t.get('tag', '') and (
+            str(t.get('date', ''))[:7] == _cur_ym or
+            str(t.get('close_date', ''))[:7] == _cur_ym)
+            for t in trade_history)
+IS_REBAL = FORCE_REBALANCE or (not _done and len(trade_history) > 0)
 
-# 🕐 日股時段唔換倉：嗰陣美股當日未開市，價格係 ffill 返尋日
-if os.environ.get("ALLOW_REBALANCE", "1") != "1" and not FORCE_REBALANCE:
+print(f"🔎 JP_SESSION={os.environ.get('JP_SESSION','(未設)')} | FORCE={FORCE_REBALANCE} | IS_REBAL={IS_REBAL}")
+if os.environ.get("JP_SESSION", "").lower() == "true" and not FORCE_REBALANCE:
     if IS_REBAL:
-        print("⏭️ 日股時段唔換倉（美股價未更新），等美股收市後")
+        print("⏭️ 日股時段唔換倉（美股價未更新）")
     IS_REBAL = False
+if IS_REBAL:
+    print(f"🔔 本月（{_cur_ym}）未換倉 → 執行")
 
 # 排行榜（每日都出）
 ranking = []
@@ -472,14 +502,14 @@ closed = [t for t in trade_history if t.get('status') != 'OPEN']
 wins = [t for t in closed if calc_pnl(t) > 0]
 win_rate = round(len(wins) / len(closed) * 100, 1) if closed else 0
 
-if DISCORD_REBAL:
+if DISCORD_REBAL or DISCORD_WEBHOOK:
     if IS_REBAL:
         s_txt = "\n".join(f"🔴 **{o['tk']}** × {fmt_shares(o['shares'])} @ {o['unit']}{o['px']} "
                           f"({'+' if o['pnl'] >= 0 else ''}${o['pnl']:,.0f})"
                           for o in sell_orders) or "無"
         b_txt = "\n".join(f"🟢 **{o['tk']}** × {fmt_shares(o['shares'])} @ {o['unit']}{o['px']} (RS {o['rs']})"
                           for o in buy_orders) or "無"
-        sk_txt = ""
+        _sk_txt = ""
         if _skipped:
             _sk_txt = ("\n\n**⚠️ 資金不足略過 (%d)**\n" % len(_skipped)) + "\n".join(
                 f"`{s['tk']}` RS {s['rs']} · {s['unit']}{s['px']} · 一手需 ${s['need']:,}"
