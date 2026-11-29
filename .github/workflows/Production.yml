@@ -3,7 +3,7 @@ name: RS Production
 on:
   schedule:
     - cron: '17 8 * * 1-5'      # 🇯🇵 日股收市後（監察 only）
-    - cron: '43 22 * * 1-5'     # 🇺🇸 美股收市後（可換倉）
+    - cron: '43 23 * * 1-5'     # 🇺🇸 美股收市後（可換倉）
   workflow_dispatch:
     inputs:
       force_rebalance:
