@@ -36,13 +36,6 @@ jobs:
         id: date_step
         run: echo "today=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
 
-      - name: 💾 Cache market data
-        uses: actions/cache@v4
-        with:
-          path: docs/market_data_cache.pkl
-          key: ${{ runner.os }}-prod-mkt-${{ steps.date_step.outputs.today }}
-          restore-keys: ${{ runner.os }}-prod-mkt-
-
       - name: 📦 安裝依賴
         run: pip install -r requirements.txt
 
