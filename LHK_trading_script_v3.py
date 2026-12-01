@@ -207,15 +207,17 @@ if _wl_built and TICKER_MAP:
 if _stale:
     print("⏳ [1/6] 重建觀察名單...")
     _new = build_watchlist()
-    if len(_new) > 500:                       # 🛡️ 爬失敗唔好覆蓋舊名單
+    _n_us = sum(1 for k in _new if not k.endswith('.T'))
+    _n_jp = sum(1 for k in _new if k.endswith('.T'))
+    if _n_us > 500 and _n_jp > 200:          # 🛡️ 兩個市場都要夠數
         TICKER_MAP = _new
         _out = dict(TICKER_MAP)
         _out["_built_at"] = datetime.date.today().isoformat()
         with open(WATCHLIST_CACHE, "w", encoding="utf-8") as f:
             json.dump(_out, f, ensure_ascii=False)
-        print(f"💾 名單已更新（{len(TICKER_MAP)} 隻）")
+        print(f"💾 名單已更新（美股{_n_us} / 日股{_n_jp}）")
     elif TICKER_MAP:
-        print(f"⚠️ 只爬到 {len(_new)} 隻 → 保留舊名單（{len(TICKER_MAP)} 隻）")
+        print(f"⚠️ 只爬到 美股{_n_us}/日股{_n_jp} → 保留舊名單（{len(TICKER_MAP)} 隻）")
     else:
         raise SystemExit("❌ 觀察名單建立失敗，而且冇舊 cache")
 else:
@@ -385,6 +387,9 @@ if os.environ.get("JP_SESSION", "").lower() == "true" and not FORCE_REBALANCE:
 print(f"🔎 JP_SESSION={os.environ.get('JP_SESSION','(未設)')} | FORCE={FORCE_REBALANCE} | IS_REBAL={IS_REBAL}")
 if IS_REBAL and not today_fx:
     raise SystemExit("❌ 攞唔到 JPY 匯率 → 唔換倉（避免日股全部被略過），明日自動重試")
+_jp_live = sum(1 for t in ALL_TICKERS if t.endswith('.T'))
+if IS_REBAL and _jp_live < 200:
+    raise SystemExit(f"❌ 名單只有 {_jp_live} 隻日股 → 唔換倉（策略係美日雙市場）")
 if IS_REBAL:
     print(f"🔔 本月（{_cur_ym}）未換倉 → 執行")
 
