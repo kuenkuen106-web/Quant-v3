@@ -43,6 +43,7 @@ on:
       rs_max_per_sector: {description: 'L4 板塊上限 0=不限', default: '0'}
       rs_stop_pct:       {description: 'L5 硬止損 0=冇', default: '0'}
       rs_hold_winners:   {description: 'L6 保留仍在榜 1/0', type: choice, options: ['0','1'], default: '0'}
+      uat_rebal_discord: {description: '換倉通知落 Discord 1/0（長回測必須 0）', type: choice, options: ['0','1'], default: '0'}
 
 permissions:
   contents: write
@@ -109,6 +110,7 @@ jobs:
           RS_MAX_PER_SECTOR: ${{ inputs.rs_max_per_sector }}
           RS_STOP_PCT: ${{ inputs.rs_stop_pct }}
           RS_HOLD_WINNERS: ${{ inputs.rs_hold_winners }}
+          UAT_REBAL_DISCORD: ${{ inputs.uat_rebal_discord }}
         run: |
           echo "🔎 ENV | EXT=[$RS_MAX_EXTENDED] STOP=[$RS_STOP_PCT] HOLD=[$RS_HOLD_WINNERS]"
           for d in $(seq ${{ inputs.start_days }} -1 ${{ inputs.stop_days }}); do
