@@ -337,6 +337,36 @@ today_fx = float(current_prices.get('JPY=X', 0)) \
 print("⏳ [4/6] 更新持倉...")
 
 open_trades = [t for t in trade_history if t.get('status') == 'OPEN']
+
+# 🔀 拆股調整：yfinance 歷史價已還原，但我哋記低嘅 px/shares 係入倉當日嘅
+_split_log = []
+for t in open_trades:
+    try:
+        _sp = yf.Ticker(t['tk']).splits
+        if _sp is None or len(_sp) == 0:
+            continue
+        _di = pd.to_datetime(_sp.index)
+        if getattr(_di, 'tz', None) is not None:
+            _di = _di.tz_localize(None)
+        _sp = pd.Series(list(_sp.values), index=_di)
+        _sp = _sp[_di > pd.to_datetime(t['date'])]
+        if len(_sp) == 0:
+            continue
+        _cum  = float(np.prod(_sp.values))
+        _prev = float(t.get('split_adj', 1.0))
+        if _cum <= 0 or abs(_cum - _prev) < 1e-9:
+            continue
+        _f = _cum / _prev
+        t['px']     = round(t['px'] / _f, 4)
+        t['shares'] = round(t['shares'] * _f, 4)
+        t['split_adj'] = _cum
+        _split_log.append(f"{t['tk']} {_f:g}:1")
+        time.sleep(0.2)
+    except Exception as e:
+        print(f"   ⚠️ {t['tk']} 拆股檢查失敗: {e}")
+if _split_log:
+    print(f"🔀 已調整拆股：{', '.join(_split_log)}")
+
 for t in open_trades:
     px = current_prices.get(t['tk'])
     if px is not None and not pd.isna(px):
@@ -380,16 +410,27 @@ _done = (_last_ym == _cur_ym) or any(
     for t in trade_history)
 IS_REBAL = FORCE_REBALANCE or (not _done and len(trade_history) > 0)
 
-if os.environ.get("JP_SESSION", "").lower() == "true" and not FORCE_REBALANCE:
+# 🕘 換倉守衛：美股已收市（UTC≥21）+ 最新 bar 真係有美股價（唔係 ffill 填出嚟）
+_now_h    = datetime.datetime.now(datetime.timezone.utc).hour
+_us_last  = data_raw['Close']['SPY'].last_valid_index()
+_us_fresh = (_us_last is not None
+             and _us_last == closes.index[-1]
+             and _now_h >= 21)
+if not _us_fresh and not FORCE_REBALANCE:
     if IS_REBAL:
-        print("⏭️ 日股時段唔換倉（美股價未更新）")
+        print("⏭️ 美股價未定案 → 唔換倉（下次自動重試）")
     IS_REBAL = False
-print(f"🔎 JP_SESSION={os.environ.get('JP_SESSION','(未設)')} | FORCE={FORCE_REBALANCE} | IS_REBAL={IS_REBAL}")
+print(f"🔎 SPY最新={_us_last.date() if _us_last is not None else None}"
+      f" | index最新={closes.index[-1].date()} | UTC={_now_h}時"
+      f" | US_FRESH={_us_fresh} | FORCE={FORCE_REBALANCE} | IS_REBAL={IS_REBAL}")
 if IS_REBAL and not today_fx:
     raise SystemExit("❌ 攞唔到 JPY 匯率 → 唔換倉（避免日股全部被略過），明日自動重試")
-_jp_live = sum(1 for t in ALL_TICKERS if t.endswith('.T'))
+_jp_list = sum(1 for t in ALL_TICKERS if t.endswith('.T'))
+_jp_live = sum(1 for t in valid_tickers if str(t).endswith('.T'))
+print(f"🇯🇵 日股 名單{_jp_list} → 有價且夠流動性 {_jp_live}")
 if IS_REBAL and _jp_live < 200:
-    raise SystemExit(f"❌ 名單只有 {_jp_live} 隻日股 → 唔換倉（策略係美日雙市場）")
+    raise SystemExit(f"❌ 只有 {_jp_live} 隻日股有數據（名單有 {_jp_list}）"
+                     f" → 唔換倉（策略係美日雙市場），明日自動重試")
 if IS_REBAL:
     print(f"🔔 本月（{_cur_ym}）未換倉 → 執行")
 
@@ -410,7 +451,7 @@ for tk in valid_tickers:
                     'unit': unit_of(tk), 'mkt': 'JP' if is_jp else 'US', 'trend': trend_ok})
 ranking.sort(key=lambda x: -x['rs'])
 
-sell_orders, buy_orders, hold_list, _skipped = [], [], [], []
+sell_orders, buy_orders, hold_list, _skipped, _unpriced = [], [], [], [], []
 
 if IS_REBAL:
     print(f"🔔 [{today_str}] 換倉日")
@@ -447,6 +488,8 @@ if IS_REBAL:
             hold_list.append(t); continue
         px = current_prices.get(t['tk'])
         if px is None or pd.isna(px):
+            print(f"   🚨 {t['tk']} 攞唔到價 → 無法平倉，倉位保留（需人手跟進）")
+            _unpriced.append(t['tk'])
             continue
         t['last_px'] = round(float(px), 2)
         t['status'] = '✅ RS 換倉平倉'
@@ -480,11 +523,6 @@ if IS_REBAL:
                            'name': info.get('name', tk)})
 
     print(f"🔄 賣 {len(sell_orders)} | 保留 {len(hold_list)} | 買 {len(buy_orders)}")
-    with open(REBAL_STATE, "w", encoding="utf-8") as f:
-        json.dump({"ym": _cur_ym, "date": today_str,
-                "sell": len(sell_orders), "buy": len(buy_orders),
-                "hold": len(hold_list)}, f, ensure_ascii=False, indent=2)
-    print(f"📍 已記錄 {_cur_ym} 換倉")
 else:
     print(f"😴 唔係換倉日。下次：下個月第一個交易日")
 
@@ -493,6 +531,14 @@ _op = [t for t in trade_history if t.get('status') == 'OPEN']
 _cl = [t for t in trade_history if t.get('status') != 'OPEN']
 with open(HISTORY_FILE, "w", encoding="utf-8") as f:
     json.dump(_op + _cl[-5000:], f, indent=4, ensure_ascii=False)
+
+# 📍 交易記錄落咗盤先記低「今個月換咗」，次序唔可以掉轉
+if IS_REBAL:
+    with open(REBAL_STATE, "w", encoding="utf-8") as f:
+        json.dump({"ym": _cur_ym, "date": today_str,
+                   "sell": len(sell_orders), "buy": len(buy_orders),
+                   "hold": len(hold_list)}, f, ensure_ascii=False, indent=2)
+    print(f"📍 已記錄 {_cur_ym} 換倉")
 
 try:
     with open(INFO_CACHE_FILE, "w", encoding="utf-8") as f:
@@ -536,6 +582,9 @@ if DISCORD_REBAL or DISCORD_WEBHOOK:
             _sk_txt = ("\n\n**⚠️ 資金不足略過 (%d)**\n" % len(_skipped)) + "\n".join(
                 f"`{s['tk']}` RS {s['rs']} · {s['unit']}{s['px']} · 一手需 ${s['need']:,}"
                 for s in _skipped[:10])
+        if _unpriced:
+            _sk_txt += ("\n\n**🚨 攞唔到價、無法平倉 (%d)**\n" % len(_unpriced)) + ", ".join(
+                f"`{x}`" for x in _unpriced)
         desc = (f"**🔴 賣出 ({len(sell_orders)})**\n{s_txt}\n\n"
                 f"**🟢 買入 ({len(buy_orders)})**\n{b_txt}\n\n"
                 f"**⏸️ 保留 ({len(hold_list)})**\n" +
@@ -632,6 +681,14 @@ if IS_REBAL:
         for o in buy_orders:
             f.write(f"| {o['tk']} | {o['unit']}{o['px']} | | |\n")
     print(f"📌 指令已寫入 {_md}")
+
+_HB = os.environ.get("HEARTBEAT_URL", "")
+if _HB:
+    try:
+        requests.get(_HB, timeout=10)
+        print("💓 心跳已發送")
+    except Exception as e:
+        print(f"⚠️ 心跳失敗: {e}")
 
 print("\n🎉 完成")
 if IS_REBAL:
