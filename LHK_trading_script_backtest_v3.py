@@ -155,9 +155,11 @@ def get_stock_info(tk):
             'mcap': info.get('marketCap', 0),
             'info_asof': datetime.date.today().isoformat()
         }
+        if data['sector'] == 'N/A':
+            return data              # 失敗唔 cache，下次重試
     except Exception:
-        data = {'sector': 'N/A', 'mcap': 0, 'info_asof': datetime.date.today().isoformat()}
-    STOCK_INFO_CACHE[tk] = data      # 👈 只係「改內容」，唔係賦值，所以唔會變局部變數
+        return {'sector': 'N/A', 'mcap': 0, 'info_asof': datetime.date.today().isoformat()}
+    STOCK_INFO_CACHE[tk] = data
     return data
 
 def send_discord_alert(ticker, strategy_name, price, sl, tp, embed_color, sources, tp1_price=None, features=None):
@@ -460,14 +462,37 @@ WATCHLIST_CACHE = os.path.join(OUTPUT_DIR, f"watchlist_cache_{_wl_tag}.json")
 _use_wl_cache = (os.path.exists(WATCHLIST_CACHE) and
                  (time.time() - os.path.getmtime(WATCHLIST_CACHE)) < 86400)  # 24 小時
 
-if _use_wl_cache:
-    with open(WATCHLIST_CACHE, "r", encoding="utf-8") as f:
-        TICKER_MAP = json.load(f)
+_old_map = {}
+if os.path.exists(WATCHLIST_CACHE):
+    try:
+        with open(WATCHLIST_CACHE, "r", encoding="utf-8") as f:
+            _old_map = json.load(f)
+    except Exception:
+        _old_map = {}
+
+if _use_wl_cache and _old_map:
+    TICKER_MAP = _old_map
     print(f"⚡ 由 cache 讀取觀察名單 ({len(TICKER_MAP)} 隻)")
 else:
-    TICKER_MAP = build_dynamic_watchlist()
-    with open(WATCHLIST_CACHE, "w", encoding="utf-8") as f:
-        json.dump(TICKER_MAP, f, ensure_ascii=False)
+    _new_map = build_dynamic_watchlist()
+    _n_jp = sum(1 for k in _new_map if k.endswith('.T'))
+    _n_us = len(_new_map) - _n_jp
+    _o_jp = sum(1 for k in _old_map if k.endswith('.T'))
+    if _n_us > 500 and _n_jp > 200:          # 🛡️ 兩個市場都要夠數先覆蓋
+        TICKER_MAP = _new_map
+        with open(WATCHLIST_CACHE, "w", encoding="utf-8") as f:
+            json.dump(TICKER_MAP, f, ensure_ascii=False)
+        print(f"💾 名單已更新（美股{_n_us} / 日股{_n_jp}）")
+    elif _old_map:
+        TICKER_MAP = _old_map
+        print(f"⚠️ 只爬到 美股{_n_us}/日股{_n_jp} → 保留舊名單（美股{len(_old_map)-_o_jp}/日股{_o_jp}）")
+    else:
+        raise SystemExit(f"❌ 名單建立失敗（美股{_n_us}/日股{_n_jp}），而且冇舊 cache")
+
+_jp_in_list = sum(1 for t in TICKER_MAP if t.endswith('.T'))
+print(f"🇯🇵 觀察名單日股：{_jp_in_list} 隻")
+if _jp_in_list < 200:
+    raise SystemExit(f"❌ 名單只有 {_jp_in_list} 隻日股 → 停止回測（美日雙市場策略，結果會失真）")
 
 print("⚠️ [偏差聲明] 名單使用當前指數成分股，存在生存者偏差，回測表現偏高")
 ALL_TICKERS = list(TICKER_MAP.keys())
@@ -1398,7 +1423,9 @@ if USE_RS_STRAT and IS_REBAL_DAY:
             _kept.add(_tk)
             continue
         _px = current_prices.get(_tk)
-        if _px is None or pd.isna(_px): continue
+        if _px is None or pd.isna(_px):
+            print(f"   🚨 {_tk} 攞唔到價 → 無法平倉，倉位保留")
+            continue
         _t['last_px']    = round(float(_px), 2)
         _t['status']     = '✅ RS 換倉平倉'
         _t['close_date'] = today_str
