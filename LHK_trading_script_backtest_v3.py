@@ -89,6 +89,9 @@ RS_MAX_PER_SECTOR = int(os.environ.get("RS_MAX_PER_SECTOR", "0"))    # L4 同板
 RS_STOP_PCT       = float(os.environ.get("RS_STOP_PCT", "0"))        # L5 硬止損（0=冇，例 0.15）
 RS_HOLD_WINNERS   = os.environ.get("RS_HOLD_WINNERS", "0") == "1"    # L6 仍在 Top N 就唔換倉（慳成本）
 
+# 📢 換倉通知開關：長回測一定要 0，否則每個月一個訊息會洗版
+UAT_REBAL_DISCORD = os.environ.get("UAT_REBAL_DISCORD", "0") == "1"
+
 print(f"🅱️ RS 核心策略={USE_RS_STRAT} | TopN={RS_TOP_N} | "
       f"regime={RS_USE_REGIME} trend={RS_USE_TREND} ext={RS_MAX_EXTENDED} "
       f"sector={RS_MAX_PER_SECTOR} stop={RS_STOP_PCT} hold={RS_HOLD_WINNERS}")
@@ -1523,6 +1526,43 @@ def calc_true_pnl(t, partial_pct=PARTIAL_TP_PCT):
 
     # 👇 CL-105：扣返來回交易成本
     return pnl - (TICKETSIZE * ROUND_TRIP_COST)
+
+# =========================================================================
+# 📢 UAT 換倉通知（同 production 格式對齊）
+# =========================================================================
+if (UAT_REBAL_DISCORD and DISCORD_SUMMARY_WEBHOOK
+        and USE_RS_STRAT and IS_REBAL_DAY):
+    def _u(tk): return "¥" if str(tk).endswith(".T") else "$"
+    _sold = [t for t in closed_this_run
+             if RS_TAG in str(t.get('tag', '')) and t.get('close_date') == today_str]
+    _s_txt = "\n".join(
+        f"🔴 **{t['tk']}** @ {_u(t['tk'])}{t['last_px']} ({calc_true_pnl(t):+,.0f})"
+        for t in _sold) or "無"
+    _new = [(r_, tk_, cp_) for r_, tk_, cp_ in _picks if tk_ not in _kept]
+    _b_txt = "\n".join(
+        f"🟢 **{tk_}** @ {_u(tk_)}{round(cp_, 2)} (RS {int(r_)})"
+        for r_, tk_, cp_ in _new) or "無"
+    _h_txt = ", ".join(sorted(_kept)) or "無"
+    _tot = sum(calc_true_pnl(t) for t in _sold)
+    try:
+        requests.post(DISCORD_SUMMARY_WEBHOOK, json={"embeds": [{
+            "title": f"🔔 [UAT] 換倉指令 ({today_str}) · {_p}",
+            "description": (f"**🔴 賣出 ({len(_sold)})**\n{_s_txt}\n\n"
+                            f"**🟢 買入 ({len(_new)})**\n{_b_txt}\n\n"
+                            f"**⏸️ 保留 ({len(_kept)})**\n{_h_txt}")[:4000],
+            "color": 10181046,
+            "fields": [
+                {"name": "📊 候選池", "value": f"{len(_cands)} 隻", "inline": True},
+                {"name": "💰 平倉 P&L", "value": f"${_tot:,.0f}", "inline": True},
+                {"name": "🕰️ 時光機", "value": f"回溯 {SIMULATE_DAYS_AGO} 日", "inline": True},
+            ],
+            "footer": {"text": f"UAT 回測 · 每倉 ${TICKETSIZE:,} · trend={int(RS_USE_TREND)}"}
+        }]}, timeout=15)
+        print(f"📢 已發送 {today_str} 換倉通知")
+        time.sleep(0.5)
+    except Exception as e:
+        print(f"⚠️ UAT 換倉通知失敗: {e}")
+
 
 def calculate_stats(history):
     closed = [t for t in history if t.get('status') != 'OPEN']
