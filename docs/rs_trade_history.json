@@ -1,6 +1,26 @@
 [
     {
         "date": "2026-09-04",
+        "tk": "SNDK",
+        "name": "Sandisk Corporation",
+        "px": 1740.0,
+        "shares": 2.8736,
+        "last_px": 89.83,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 100,
+        "curr_rs": 96,
+        "sector": "Technology",
+        "mcap": 254769070080,
+        "mkt": "US",
+        "sources": [
+            "S&P500",
+            "NDX100"
+        ],
+        "cfg": "N20|trd1|liq0.35"
+    },
+    {
+        "date": "2026-09-04",
         "tk": "MRNA",
         "name": "Moderna, Inc.",
         "px": 145.55,
@@ -15,6 +35,26 @@
         "mkt": "US",
         "sources": [
             "S&P500"
+        ],
+        "cfg": "N20|trd1|liq0.35"
+    },
+    {
+        "date": "2026-09-04",
+        "tk": "MU",
+        "name": "Micron Technology, Inc.",
+        "px": 1016.59,
+        "shares": 4.9184,
+        "last_px": 690.46,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 96,
+        "sector": "Technology",
+        "mcap": 1148129771520,
+        "mkt": "US",
+        "sources": [
+            "S&P500",
+            "NDX100"
         ],
         "cfg": "N20|trd1|liq0.35"
     },
@@ -38,7 +78,104 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 156.221,
-        "fx_exit": 159.795
+        "fx_exit": 159.598
+    },
+    {
+        "date": "2026-09-04",
+        "tk": "DELL",
+        "name": "Dell Technologies Inc.",
+        "px": 524.14,
+        "shares": 9.5394,
+        "last_px": 328.4,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 93,
+        "sector": "Technology",
+        "mcap": 338669076480,
+        "mkt": "US",
+        "sources": [
+            "S&P500"
+        ],
+        "cfg": "N20|trd1|liq0.35"
+    },
+    {
+        "date": "2026-09-04",
+        "tk": "LITE",
+        "name": "Lumentum Holdings Inc.",
+        "px": 881.26,
+        "shares": 5.6737,
+        "last_px": 550.74,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 39,
+        "sector": "Technology",
+        "mcap": 79048572928,
+        "mkt": "US",
+        "sources": [
+            "S&P500",
+            "NDX100"
+        ],
+        "cfg": "N20|trd1|liq0.35"
+    },
+    {
+        "date": "2026-09-04",
+        "tk": "MRVL",
+        "name": "Marvell Technology, Inc.",
+        "px": 223.55,
+        "shares": 22.3664,
+        "last_px": 144.93,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 34,
+        "sector": "Technology",
+        "mcap": 200905424896,
+        "mkt": "US",
+        "sources": [
+            "S&P500",
+            "NDX100"
+        ],
+        "cfg": "N20|trd1|liq0.35"
+    },
+    {
+        "date": "2026-09-04",
+        "tk": "HPE",
+        "name": "Hewlett Packard Enterprise Comp",
+        "px": 52.0,
+        "shares": 96.1538,
+        "last_px": 44.65,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 83,
+        "sector": "Technology",
+        "mcap": 69028167680,
+        "mkt": "US",
+        "sources": [
+            "S&P500"
+        ],
+        "cfg": "N20|trd1|liq0.35"
+    },
+    {
+        "date": "2026-10-01",
+        "tk": "MXL",
+        "name": "MaxLinear, Inc",
+        "px": 90.31,
+        "shares": 57.6177,
+        "last_px": 47.17,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 87,
+        "sector": "Technology",
+        "mcap": 8190501888,
+        "mkt": "US",
+        "sources": [
+            "S&P600"
+        ],
+        "cfg": "N20|trd1|liq0.35"
     },
     {
         "date": "2026-10-01",
@@ -59,7 +196,47 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 158.074,
-        "fx_exit": 159.795
+        "fx_exit": 159.598
+    },
+    {
+        "date": "2026-10-01",
+        "tk": "AMD",
+        "name": "Advanced Micro Devices, Inc.",
+        "px": 611.76,
+        "shares": 8.5057,
+        "last_px": 427.78,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 88,
+        "sector": "Technology",
+        "mcap": 998682918912,
+        "mkt": "US",
+        "sources": [
+            "S&P500",
+            "NDX100"
+        ],
+        "cfg": "N20|trd1|liq0.35"
+    },
+    {
+        "date": "2026-10-01",
+        "tk": "STX",
+        "name": "Seagate Technology Holdings PLC",
+        "px": 922.34,
+        "shares": 5.6416,
+        "last_px": 563.59,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 71,
+        "sector": "Technology",
+        "mcap": 209733681152,
+        "mkt": "US",
+        "sources": [
+            "S&P500",
+            "NDX100"
+        ],
+        "cfg": "N20|trd1|liq0.35"
     },
     {
         "date": "2026-10-01",
@@ -100,7 +277,65 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 158.074,
-        "fx_exit": 159.795
+        "fx_exit": 159.598
+    },
+    {
+        "date": "2026-10-01",
+        "tk": "INTC",
+        "name": "Intel Corporation",
+        "px": 120.23,
+        "shares": 43.2792,
+        "last_px": 59.2,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 31,
+        "sector": "Technology",
+        "mcap": 635548401664,
+        "mkt": "US",
+        "sources": [
+            "S&P500",
+            "NDX100"
+        ],
+        "cfg": "N20|trd1|liq0.35"
+    },
+    {
+        "date": "2026-10-01",
+        "tk": "COHU",
+        "name": "Cohu, Inc.",
+        "px": 68.14,
+        "shares": 76.3642,
+        "last_px": 41.26,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 70,
+        "sector": "Technology",
+        "mcap": 3225640704,
+        "mkt": "US",
+        "sources": [
+            "S&P600"
+        ],
+        "cfg": "N20|trd1|liq0.35"
+    },
+    {
+        "date": "2026-10-01",
+        "tk": "PENG",
+        "name": "Penguin Solutions, Inc.",
+        "px": 54.69,
+        "shares": 95.1446,
+        "last_px": 41.94,
+        "status": "OPEN",
+        "tag": "🅱️ RS 核心",
+        "entry_rs": 99,
+        "curr_rs": 73,
+        "sector": "Technology",
+        "mcap": 2802463232,
+        "mkt": "US",
+        "sources": [
+            "S&P600"
+        ],
+        "cfg": "N20|trd1|liq0.35"
     },
     {
         "date": "2026-10-01",
@@ -121,610 +356,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 158.074,
-        "fx_exit": 159.795
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "CBRL",
-        "name": "Cracker Barrel Old Country Stor",
-        "px": 75.73,
-        "shares": 45.0201,
-        "last_px": 75.73,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Consumer Cyclical",
-        "mcap": 1692749568,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "XNCR",
-        "name": "Xencor, Inc.",
-        "px": 39.98,
-        "shares": 85.277,
-        "last_px": 39.98,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Healthcare",
-        "mcap": 3000086784,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "GKOS",
-        "name": "Glaukos Corporation",
-        "px": 262.21,
-        "shares": 13.0025,
-        "last_px": 262.21,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Healthcare",
-        "mcap": 15522011136,
-        "mkt": "US",
-        "sources": [
-            "S&P400",
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "ANF",
-        "name": "Abercrombie & Fitch Company",
-        "px": 186.12,
-        "shares": 18.3181,
-        "last_px": 186.12,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Consumer Cyclical",
-        "mcap": 7897885696,
-        "mkt": "US",
-        "sources": [
-            "S&P400"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "SN",
-        "name": "SharkNinja, Inc.",
-        "px": 235.7,
-        "shares": 14.4649,
-        "last_px": 235.7,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Consumer Cyclical",
-        "mcap": 33212841984,
-        "mkt": "US",
-        "sources": [
-            "S&P400"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "LFST",
-        "name": "LifeStance Health Group, Inc.",
-        "px": 13.99,
-        "shares": 243.7007,
-        "last_px": 13.99,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Healthcare",
-        "mcap": 4863567872,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "ELF",
-        "name": "e.l.f. Beauty, Inc.",
-        "px": 115.72,
-        "shares": 29.4623,
-        "last_px": 115.72,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Consumer Defensive",
-        "mcap": 6844564480,
-        "mkt": "US",
-        "sources": [
-            "S&P400"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "CAKE",
-        "name": "The Cheesecake Factory Incorpor",
-        "px": 111.6,
-        "shares": 30.5499,
-        "last_px": 111.6,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Consumer Cyclical",
-        "mcap": 5563864064,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "COTY",
-        "name": "Coty Inc.",
-        "px": 4.4,
-        "shares": 774.8576,
-        "last_px": 4.4,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Consumer Defensive",
-        "mcap": 3877909760,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "CON",
-        "name": "Concentra Group Holdings Parent",
-        "px": 43.03,
-        "shares": 79.2325,
-        "last_px": 43.03,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Healthcare",
-        "mcap": 5409633792,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "TGTX",
-        "name": "TG Therapeutics, Inc.",
-        "px": 68.89,
-        "shares": 49.4901,
-        "last_px": 68.89,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Healthcare",
-        "mcap": 10412573696,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "AZTA",
-        "name": "Azenta, Inc.",
-        "px": 49.76,
-        "shares": 68.5163,
-        "last_px": 49.76,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Healthcare",
-        "mcap": 2087009920,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "CRL",
-        "name": "Charles River Laboratories Inte",
-        "px": 346.64,
-        "shares": 9.8355,
-        "last_px": 346.64,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Healthcare",
-        "mcap": 16610111488,
-        "mkt": "US",
-        "sources": [
-            "S&P500"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "ACHC",
-        "name": "Acadia Healthcare Company, Inc.",
-        "px": 35.25,
-        "shares": 96.7198,
-        "last_px": 35.25,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 99,
-        "sector": "Healthcare",
-        "mcap": 3277075712,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "HZO",
-        "name": "MarineMax, Inc.  (FL)",
-        "px": 52.98,
-        "shares": 64.3521,
-        "last_px": 52.98,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 98,
-        "curr_rs": 98,
-        "sector": "Consumer Cyclical",
-        "mcap": 1189466112,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "ROIV",
-        "name": "Roivant Sciences Ltd.",
-        "px": 44.57,
-        "shares": 76.4948,
-        "last_px": 44.57,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 98,
-        "curr_rs": 98,
-        "sector": "Healthcare",
-        "mcap": 32293703680,
-        "mkt": "US",
-        "sources": [
-            "S&P400"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "CERT",
-        "name": "Certara, Inc.",
-        "px": 11.04,
-        "shares": 308.8201,
-        "last_px": 11.04,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 98,
-        "curr_rs": 98,
-        "sector": "Healthcare",
-        "mcap": 1684079232,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-12-01",
-        "tk": "PANW",
-        "name": "Palo Alto Networks, Inc.",
-        "px": 403.96,
-        "shares": 8.4399,
-        "last_px": 403.96,
-        "status": "OPEN",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 98,
-        "curr_rs": 98,
-        "sector": "Technology",
-        "mcap": 331651153920,
-        "mkt": "US",
-        "sources": [
-            "S&P500",
-            "NDX100"
-        ],
-        "cfg": "N20|trd1|liq0.35"
-    },
-    {
-        "date": "2026-09-04",
-        "tk": "SNDK",
-        "name": "Sandisk Corporation",
-        "px": 1740.0,
-        "shares": 2.8736,
-        "last_px": 94.39,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 100,
-        "curr_rs": 96,
-        "sector": "Technology",
-        "mcap": 254769070080,
-        "mkt": "US",
-        "sources": [
-            "S&P500",
-            "NDX100"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 61
-    },
-    {
-        "date": "2026-09-04",
-        "tk": "MU",
-        "name": "Micron Technology, Inc.",
-        "px": 1016.59,
-        "shares": 4.9184,
-        "last_px": 690.46,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 96,
-        "sector": "Technology",
-        "mcap": 1148129771520,
-        "mkt": "US",
-        "sources": [
-            "S&P500",
-            "NDX100"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 61
-    },
-    {
-        "date": "2026-09-04",
-        "tk": "DELL",
-        "name": "Dell Technologies Inc.",
-        "px": 524.14,
-        "shares": 9.5394,
-        "last_px": 328.4,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 94,
-        "sector": "Technology",
-        "mcap": 338669076480,
-        "mkt": "US",
-        "sources": [
-            "S&P500"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 61
-    },
-    {
-        "date": "2026-09-04",
-        "tk": "LITE",
-        "name": "Lumentum Holdings Inc.",
-        "px": 881.26,
-        "shares": 5.6737,
-        "last_px": 550.74,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 35,
-        "sector": "Technology",
-        "mcap": 79048572928,
-        "mkt": "US",
-        "sources": [
-            "S&P500",
-            "NDX100"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 61
-    },
-    {
-        "date": "2026-09-04",
-        "tk": "MRVL",
-        "name": "Marvell Technology, Inc.",
-        "px": 223.55,
-        "shares": 22.3664,
-        "last_px": 144.93,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 33,
-        "sector": "Technology",
-        "mcap": 200905424896,
-        "mkt": "US",
-        "sources": [
-            "S&P500",
-            "NDX100"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 61
-    },
-    {
-        "date": "2026-09-04",
-        "tk": "HPE",
-        "name": "Hewlett Packard Enterprise Comp",
-        "px": 52.0,
-        "shares": 96.1538,
-        "last_px": 44.65,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 84,
-        "sector": "Technology",
-        "mcap": 69028167680,
-        "mkt": "US",
-        "sources": [
-            "S&P500"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 61
-    },
-    {
-        "date": "2026-10-01",
-        "tk": "MXL",
-        "name": "MaxLinear, Inc",
-        "px": 90.31,
-        "shares": 57.6177,
-        "last_px": 47.17,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 91,
-        "sector": "Technology",
-        "mcap": 8190501888,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 42
-    },
-    {
-        "date": "2026-10-01",
-        "tk": "AMD",
-        "name": "Advanced Micro Devices, Inc.",
-        "px": 611.76,
-        "shares": 8.5057,
-        "last_px": 427.78,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 87,
-        "sector": "Technology",
-        "mcap": 998682918912,
-        "mkt": "US",
-        "sources": [
-            "S&P500",
-            "NDX100"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 42
-    },
-    {
-        "date": "2026-10-01",
-        "tk": "STX",
-        "name": "Seagate Technology Holdings PLC",
-        "px": 922.34,
-        "shares": 5.6416,
-        "last_px": 563.59,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 66,
-        "sector": "Technology",
-        "mcap": 209733681152,
-        "mkt": "US",
-        "sources": [
-            "S&P500",
-            "NDX100"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 42
-    },
-    {
-        "date": "2026-10-01",
-        "tk": "INTC",
-        "name": "Intel Corporation",
-        "px": 120.23,
-        "shares": 43.2792,
-        "last_px": 59.2,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 29,
-        "sector": "Technology",
-        "mcap": 635548401664,
-        "mkt": "US",
-        "sources": [
-            "S&P500",
-            "NDX100"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 42
-    },
-    {
-        "date": "2026-10-01",
-        "tk": "COHU",
-        "name": "Cohu, Inc.",
-        "px": 68.14,
-        "shares": 76.3642,
-        "last_px": 41.26,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 69,
-        "sector": "Technology",
-        "mcap": 3225640704,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 42
-    },
-    {
-        "date": "2026-10-01",
-        "tk": "PENG",
-        "name": "Penguin Solutions, Inc.",
-        "px": 54.69,
-        "shares": 95.1446,
-        "last_px": 41.94,
-        "status": "✅ RS 換倉平倉",
-        "tag": "🅱️ RS 核心",
-        "entry_rs": 99,
-        "curr_rs": 72,
-        "sector": "Technology",
-        "mcap": 2802463232,
-        "mkt": "US",
-        "sources": [
-            "S&P600"
-        ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 42
+        "fx_exit": 159.598
     },
     {
         "date": "2026-10-01",
@@ -733,19 +365,17 @@
         "px": 273.68,
         "shares": 19.0129,
         "last_px": 212.99,
-        "status": "✅ RS 換倉平倉",
+        "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
-        "curr_rs": 94,
+        "curr_rs": 93,
         "sector": "Healthcare",
         "mcap": 41325678592,
         "mkt": "US",
         "sources": [
             "S&P400"
         ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 42
+        "cfg": "N20|trd1|liq0.35"
     },
     {
         "date": "2026-10-01",
@@ -754,19 +384,17 @@
         "px": 355.97,
         "shares": 14.6177,
         "last_px": 219.25,
-        "status": "✅ RS 換倉平倉",
+        "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
-        "curr_rs": 23,
+        "curr_rs": 33,
         "sector": "Technology",
         "mcap": 61755494400,
         "mkt": "US",
         "sources": [
             "NDX100"
         ],
-        "cfg": "N20|trd1|liq0.35",
-        "close_date": "2026-12-01",
-        "days_held": 42
+        "cfg": "N20|trd1|liq0.35"
     },
     {
         "date": "2026-09-04",
