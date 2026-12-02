@@ -275,6 +275,20 @@ vols   = data_raw['Volume'].ffill()
 if closes.empty or len(closes.index) < 260:
     raise SystemExit(f"❌ 數據不足（{len(closes.index)} 個交易日，需要 260+）")
 
+# 🔪 遲到容忍：剝走「日股有價、美股未定價」嘅最後幾行，
+#    令一個遲到嘅 run 仍然可以用「最後一個美股完整交易日」嘅收市價換倉
+_raw_spy = data_raw['Close']['SPY']
+_trim = 0
+while len(closes.index) > 300 and _trim < 5:
+    _d = closes.index[-1]
+    if (_d in _raw_spy.index) and (not pd.isna(_raw_spy.loc[_d])):
+        break
+    closes = closes.iloc[:-1]
+    vols   = vols.iloc[:-1]
+    _trim += 1
+if _trim:
+    print(f"🔪 剝走 {_trim} 個美股未定價嘅日子 → 以 {closes.index[-1].date()} 收市價為準")
+
 today_str = closes.index[-1].strftime('%Y-%m-%d')
 print(f"✅ 數據到 {today_str} | {len(closes.index)} 交易日 | "
       f"{closes.notna().any().sum()}/{len(closes.columns)} 隻有數據")
@@ -411,15 +425,19 @@ _done = (_last_ym == _cur_ym) or any(
 IS_REBAL = FORCE_REBALANCE or (not _done and len(trade_history) > 0)
 
 # 🕘 換倉守衛：美股已收市（UTC≥21）+ 最新 bar 真係有美股價（唔係 ffill 填出嚟）
-_now_h    = datetime.datetime.now(datetime.timezone.utc).hour
-_us_last  = data_raw['Close']['SPY'].last_valid_index()
-_us_fresh = (_us_last is not None
-             and _us_last == closes.index[-1]
-             and _now_h >= 21)
+_now_h      = datetime.datetime.now(datetime.timezone.utc).hour
+_us_last    = _raw_spy.last_valid_index()
+_us_data_ok = (_us_last is not None and _us_last == closes.index[-1])
+#  安全時段：美股收市後(21:00) → 下個交易日開市前(13:00，已預留夏令)
+_us_fresh   = _us_data_ok and (_now_h >= 21 or _now_h < 13)
 if not _us_fresh and not FORCE_REBALANCE:
     if IS_REBAL:
         print("⏭️ 美股價未定案 → 唔換倉（下次自動重試）")
     IS_REBAL = False
+# 🔒 FORCE 可以蓋過時鐘，但永遠唔可以蓋過「美股價係 ffill 抄嚟」
+if IS_REBAL and not _us_data_ok:
+    raise SystemExit(f"❌ SPY 最新 {_us_last} ≠ 數據最新日 {closes.index[-1].date()}"
+                     f" → 美股價係填出嚟，唔換倉")
 print(f"🔎 SPY最新={_us_last.date() if _us_last is not None else None}"
       f" | index最新={closes.index[-1].date()} | UTC={_now_h}時"
       f" | US_FRESH={_us_fresh} | FORCE={FORCE_REBALANCE} | IS_REBAL={IS_REBAL}")
