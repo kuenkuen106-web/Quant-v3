@@ -434,6 +434,31 @@ if not _us_fresh and not FORCE_REBALANCE:
     if IS_REBAL:
         print("⏭️ 美股價未定案 → 唔換倉（下次自動重試）")
     IS_REBAL = False
+# ⏱️ 純診斷：記低邊條 cron 觸發、遲咗幾耐（唔影響任何判斷）
+_cron  = os.environ.get("CRON_ID", "")
+_now_u = datetime.datetime.now(datetime.timezone.utc)
+_delay = ""
+if _cron:
+    try:
+        _mm, _hh = _cron.split()[0], _cron.split()[1]
+        _sched = _now_u.replace(hour=int(_hh), minute=int(_mm), second=0, microsecond=0)
+        if _sched > _now_u:
+            _sched -= datetime.timedelta(days=1)
+        _delay = f"{int((_now_u - _sched).total_seconds() // 60)} 分鐘"
+    except Exception:
+        _delay = "?"
+print(f"⏱️ 觸發={_cron or '手動'} | 實際 {_now_u:%Y-%m-%d %H:%M} UTC | 遲到 {_delay or '—'}")
+try:
+    _rl = os.path.join(OUTPUT_DIR, "run_log.csv")
+    _new = not os.path.exists(_rl)
+    with open(_rl, "a", newline="", encoding="utf-8") as f:
+        _w = csv.writer(f)
+        if _new:
+            _w.writerow(["actual_utc", "cron", "delay_min", "data_date", "is_rebal"])
+        _w.writerow([f"{_now_u:%Y-%m-%d %H:%M}", _cron or "manual",
+                     _delay.replace(" 分鐘", ""), today_str, int(IS_REBAL)])
+except Exception:
+    pass
 # 🔒 FORCE 可以蓋過時鐘，但永遠唔可以蓋過「美股價係 ffill 抄嚟」
 if IS_REBAL and not _us_data_ok:
     raise SystemExit(f"❌ SPY 最新 {_us_last} ≠ 數據最新日 {closes.index[-1].date()}"
