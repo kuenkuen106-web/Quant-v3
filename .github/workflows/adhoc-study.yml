@@ -21,19 +21,20 @@ on:
         type: string
         default: '20'
 
-# 唔寫入 repo，純粹喺 log 出結果
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: adhoc-study
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   study:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -51,3 +52,26 @@ jobs:
           YEARS: ${{ inputs.years }}
           DETAIL_ROWS: ${{ inputs.detail_rows }}
         run: python event_study.py
+
+      - name: 💾 發佈 Dashboard
+        run: |
+          git config --global user.name  "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/research/
+          git commit -m "事件研究 ${{ inputs.tickers }} $(date +%F)" || { echo "無變更"; exit 0; }
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin main && git push origin main; then
+              echo "✅ 第 $i 次 push 成功"; exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "⚠️ 第 $i 次失敗，10 秒後重試"; sleep 10
+          done
+          echo "❌ push 失敗"; exit 1
+
+      - name: 🔗 結果連結
+        run: |
+          echo "## 📊 事件研究完成" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**[→ 開啟 Dashboard](https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/research/event_study.html)**" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "代號 \`${{ inputs.tickers }}\` · 門檻 \`${{ inputs.thresholds }}\` · 期間 \`${{ inputs.years }}\`" >> $GITHUB_STEP_SUMMARY
