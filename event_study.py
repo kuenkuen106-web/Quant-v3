@@ -13,6 +13,7 @@ TICKERS = [t.strip().upper() for t in
 YEARS = os.environ.get("YEARS", "max").strip()
 THRS = [float(x) / 100 for x in os.environ.get("THRESHOLDS", "10,15,20").split(",")]
 ROWS = int(os.environ.get("DETAIL_ROWS", "20"))
+MIN_GAP = int(os.environ.get("MIN_GAP", "5"))   # 事件之間最少相隔幾多個交易日
 
 OUT_DIR = os.path.join("docs", "research")
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -24,6 +25,21 @@ results = []
 
 def unit(tk):
     return "¥" if tk.endswith(".T") else "$"
+
+
+def dedup(mask, gap):
+    """同一浪只保留第一日：距離上一個保留事件少過 gap 個交易日就剔走"""
+    pos = np.where(mask.values)[0]
+    keep, last = [], -10 ** 9
+    for i in pos:
+        if i - last >= gap:
+            keep.append(i)
+            last = i
+    out = pd.Series(False, index=mask.index)
+    if keep:
+        out.iloc[keep] = True
+    dropped = [str(mask.index[i].date()) for i in pos if i not in set(keep)]
+    return out, dropped
 
 
 def analyse(tk):
@@ -39,7 +55,7 @@ def analyse(tk):
 
     ret = px.pct_change()
     dv = px * vol
-    vratio = dv / dv.rolling(20).mean()
+    vratio = dv / dv.shift(1).rolling(20).mean()   # 只用之前 20 日，唔包當日
     fwd = {n: (px.shift(-n) / px - 1) for n in HORIZONS}
 
     out = {"ticker": tk, "unit": unit(tk), "error": None,
@@ -48,9 +64,11 @@ def analyse(tk):
            "last": float(px.iloc[-1]), "blocks": []}
 
     for thr in THRS:
-        mask = ret > thr
+        raw_mask = (ret > thr).fillna(False)
+        mask, dropped = dedup(raw_mask, MIN_GAP)
         nxt = (fwd[1][mask].dropna()) * 100
-        blk = {"thr": thr, "n": int(mask.sum()), "rows": [], "split": None, "events": []}
+        blk = {"thr": thr, "n": int(mask.sum()), "n_raw": int(raw_mask.sum()),
+               "dropped": dropped, "rows": [], "split": None, "events": []}
         if len(nxt) == 0:
             out["blocks"].append(blk); continue
 
@@ -108,7 +126,11 @@ for tk in TICKERS:
 
     for b in r["blocks"]:
         print("\n" + "-" * 74)
-        print(f"  > DAY GAIN > {b['thr']:.0%}   n = {b['n']}")
+        drop_n = b['n_raw'] - b['n']
+        print(f"  > DAY GAIN > {b['thr']:.0%}   n = {b['n']} independent"
+              f"  (raw {b['n_raw']}, merged {drop_n} within {MIN_GAP}d)")
+        if b['dropped']:
+            print(f"    merged away: {', '.join(b['dropped'][-8:])}")
         if not b["rows"]:
             print("    (no sample)"); continue
         print(f"    {'HORIZON':<9}{'MEAN':>9}{'MEDIAN':>9}{'WIN%':>8}"
@@ -198,9 +220,16 @@ for r in results:
             f'<td class="{cls(e["d5"])}">{pct(e["d5"],1)}</td></tr>'
             for e in b["events"] if e.get("day") is not None)
 
+        dedup_note = ""
+        if b.get("dropped"):
+            merged = ", ".join(b["dropped"][-10:])
+            dedup_note = (f'<p class="note">原始 {b["n_raw"]} 次，'
+                          f'{b["n_raw"] - b["n"]} 次因為喺 {MIN_GAP} 個交易日內'
+                          f'屬同一浪而合併：<span class="mono">{merged}</span></p>')
+
         blocks.append(
             f'<div class="thr"><h3>單日升幅 &gt; {b["thr"]:.0%} '
-            f'<span class="n">{b["n"]} 次</span> {badge}</h3>'
+            f'<span class="n">{b["n"]} 次獨立事件</span> {badge}</h3>{dedup_note}'
             f'<table class="t1"><thead><tr><th>期間</th><th>平均</th><th>中位</th>'
             f'<th>上升率</th><th>σ</th><th>最好</th><th>最差</th></tr></thead>'
             f'<tbody>{hrows}</tbody></table>{split_html}'
@@ -266,7 +295,9 @@ tr:last-child td{{border-bottom:0}}
 {''.join(parts)}
 <p class="foot">⚠️ 單一股票 event study 樣本細、事件之間時間聚集（自相關），結果多數同噪音分唔開。
 先睇 t 值，再睇 σ 同最差個案 —— 通常比睇平均值有用。摘要用簡單平均（等權），
-對應等權倉位；成交額做分組條件而唔做權重。</p>
+對應等權倉位；成交額做分組條件而唔做權重。<br>
+事件去重：{MIN_GAP} 個交易日內嘅連續觸發當成同一浪，只保留第一日（即實時可行動嗰日）。
+量比基準為事件日之前 20 個交易日嘅平均成交額，唔包含當日。</p>
 </div></body></html>"""
 
 with open(OUT, "w", encoding="utf-8") as f:
