@@ -16,6 +16,11 @@ on:
         type: choice
         options: ['max', '10y', '5y', '3y', '1y']
         default: 'max'
+      min_gap:
+        description: '事件去重：幾多個交易日內嘅連續觸發當成同一浪（0=唔去重）'
+        type: choice
+        options: ['0', '3', '5', '10', '21']
+        default: '5'
       detail_rows:
         description: '逐次明細顯示幾多行'
         type: string
@@ -50,6 +55,7 @@ jobs:
           TICKERS: ${{ inputs.tickers }}
           THRESHOLDS: ${{ inputs.thresholds }}
           YEARS: ${{ inputs.years }}
+          MIN_GAP: ${{ inputs.min_gap }}
           DETAIL_ROWS: ${{ inputs.detail_rows }}
         run: python event_study.py
 
