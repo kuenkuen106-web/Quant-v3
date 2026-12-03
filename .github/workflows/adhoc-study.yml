@@ -1,0 +1,53 @@
+name: 📊 Ad-hoc 事件研究
+
+on:
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: '股票代號，逗號分隔（例：IONQ 或 IONQ,RGTI,QBTS 或 7203.T）'
+        type: string
+        default: 'IONQ'
+      thresholds:
+        description: '單日升幅門檻 %（逗號分隔）'
+        type: string
+        default: '10,15,20'
+      years:
+        description: '取數期間'
+        type: choice
+        options: ['max', '10y', '5y', '3y', '1y']
+        default: 'max'
+      detail_rows:
+        description: '逐次明細顯示幾多行'
+        type: string
+        default: '20'
+
+# 唔寫入 repo，純粹喺 log 出結果
+permissions:
+  contents: read
+
+concurrency:
+  group: adhoc-study
+  cancel-in-progress: true
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: 📦 安裝依賴
+        run: pip install -r requirements.txt
+
+      - name: 📊 跑事件研究
+        env:
+          PYTHONUNBUFFERED: "1"
+          TICKERS: ${{ inputs.tickers }}
+          THRESHOLDS: ${{ inputs.thresholds }}
+          YEARS: ${{ inputs.years }}
+          DETAIL_ROWS: ${{ inputs.detail_rows }}
+        run: python event_study.py
