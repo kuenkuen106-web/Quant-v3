@@ -45,6 +45,79 @@ def _trade_ret(t, ticket):
     return (pnl / notional) if notional else 0.0
 
 
+def _daily_equity(trade_history, closes, cfg):
+    """每日 mark-to-market：本金 + 已實現 + 當日浮動。回傳 (dates, eq, spy)。"""
+    if closes is None or getattr(closes, "empty", True):
+        return [], [], []
+    init = float(cfg.get("initial_equity", 100000))
+    cost = cfg.get("cost", 0.003)
+
+    trades = [t for t in trade_history
+              if t.get("px") and t.get("shares") and t.get("date")]
+    if not trades:
+        return [], [], []          # 回測（固定注碼、冇 shares）→ 跌返舊 cohort 圖
+
+    first = min(t["date"] for t in trades)
+    idx = closes.index[closes.index >= pd.to_datetime(first)][-500:]
+    if len(idx) == 0:
+        return [], [], []
+
+    fx_s = closes["JPY=X"] if "JPY=X" in closes.columns else None
+    cols = set(closes.columns)
+
+    dates, eq = [], []
+    for d in idx:
+        ds = d.strftime("%Y-%m-%d")
+        fx_now = None
+        if fx_s is not None:
+            _f = fx_s.loc[d]
+            if not pd.isna(_f) and float(_f) > 0:
+                fx_now = float(_f)
+
+        realized = floating = 0.0
+        for t in trades:
+            if t["date"] > ds:
+                continue
+            px, sh = float(t["px"]), float(t["shares"])
+            fe = t.get("fx_entry")
+            notional = px * sh / (fe if fe else 1)
+            cd = t.get("close_date")
+
+            if cd and cd <= ds:                      # 已平倉 → 鎖定
+                last = float(t.get("last_px", px))
+                fx_x = t.get("fx_exit") or fe
+                pnl = (last - px) * sh
+                if fe and fx_x and fx_x > 0:
+                    pnl /= fx_x
+                realized += pnl - notional * cost
+            else:                                    # 當日仍持有 → 按市價
+                tk = t["tk"]
+                if tk not in cols:
+                    continue
+                p = closes[tk].loc[d]
+                if pd.isna(p):
+                    continue
+                pnl = (float(p) - px) * sh
+                if fe:
+                    pnl /= (fx_now or fe)
+                floating += pnl
+
+        dates.append(ds)
+        eq.append(round((init + realized + floating) / init, 4))
+
+    spy, base = [], None
+    if "SPY" in cols:
+        s = closes["SPY"]
+        for d in idx:
+            v = s.loc[d]
+            if pd.isna(v):
+                spy.append(None); continue
+            if base is None:
+                base = float(v)
+            spy.append(round(float(v) / base, 4))
+    return dates, eq, spy
+
+
 def _analyse(trade_history, closes, cfg):
     ticket = cfg.get('ticket', 10000)
     cost = cfg.get('cost', 0.003)
@@ -265,7 +338,10 @@ def _analyse(trade_history, closes, cfg):
     loss = [r['ret'] for r in rows if r['ret'] <= 0]
     pf = (sum(wins) / abs(sum(loss))) if loss and sum(loss) != 0 else 0
 
+    d_dates, d_eq, d_spy = _daily_equity(trade_history, closes, cfg)
+
     return {
+        'd_dates': d_dates, 'd_eq': d_eq, 'd_spy': d_spy,
         'months': months,
         'm_ret': [round(r * 100, 3) for r in m_ret],
         'm_n': m_n,
@@ -337,7 +413,7 @@ _TPL = r"""<!DOCTYPE html>
 <!-- ① 資金曲線 -->
 <div class="card mb-4">
   <div class="flex justify-between items-baseline mb-1">
-    <h3 class="font-black text-lime-400">① 資金曲線 vs SPY</h3>
+    <h3 class="font-black text-lime-400">① 資金曲線 vs SPY<span id="eq-mode" class="ml-2 text-[11px] font-normal text-slate-400"></span></h3>
     <span class="text-[10px] text-slate-500">每月等權換倉、複利、已扣成本</span>
   </div>
   <div id="c-equity" class="h-[320px]"></div>
@@ -455,13 +531,22 @@ document.getElementById('live-row').innerHTML = lv.map(k=>
      <div class="text-lg font-black ${k[2]}">${k[1]}</div></div>`).join('');
 
 // ── ① Equity ──
-const eqSeries = [{name:'RS 策略', data:D.eq.map(v=>+( (v-1)*100 ).toFixed(1))}];
-if (D.spy_eq && D.spy_eq.length) eqSeries.push({name:'SPY', data:D.spy_eq.map(v=>v==null?null:+((v-1)*100).toFixed(1))});
+// 有每日 mark-to-market 就用佢；回測（冇真實股數）跌返月度 cohort
+const _useDaily = D.d_eq && D.d_eq.length > 1;
+const _cats = _useDaily ? D.d_dates : D.months;
+const _self = _useDaily ? D.d_eq     : D.eq;
+const _bm   = _useDaily ? D.d_spy    : D.spy_eq;
+const _em = document.getElementById('eq-mode');
+if (_em) _em.textContent = _useDaily
+  ? '每日按市價估值 · ' + _cats.length + ' 個交易日'
+  : '按換倉批次（冇每日股數）';
+const eqSeries = [{name:'RS 策略', data:_self.map(v=>+(((v-1)*100)).toFixed(2))}];
+if (_bm && _bm.length) eqSeries.push({name:'SPY', data:_bm.map(v=>v==null?null:+(((v-1)*100)).toFixed(2))});
 new ApexCharts(document.querySelector("#c-equity"), Object.assign({}, dark, {
   series: eqSeries, chart:{type:'line',height:320,background:'transparent',toolbar:{show:false}},
-  stroke:{width:[3,2],curve:'smooth',dashArray:[0,5]},
+  stroke:{width:[2.5,1.8],curve:'straight',dashArray:[0,5]},
   colors:['#a3e635','#94a3b8'],
-  xaxis:{categories:D.months,tickAmount:12,labels:{style:{colors:'#94a3b8'}}},
+  xaxis:{categories:_cats,tickAmount:10,labels:{style:{colors:'#94a3b8'},rotate:-45,hideOverlappingLabels:true}},
   yaxis:{title:{text:'累積回報 (%)',style:{color:'#94a3b8'}},labels:{formatter:v=>v.toFixed(0)+'%',style:{colors:'#94a3b8'}}},
   legend:{position:'top',labels:{colors:'#cbd5e1'}}, dataLabels:{enabled:false},
   grid:{borderColor:'#334155',strokeDashArray:3}, theme:{mode:'dark'}
