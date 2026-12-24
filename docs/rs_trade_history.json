@@ -76,7 +76,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 161.692
+        "fx_exit": 161.609
     },
     {
         "date": "2026-12-02",
@@ -103,7 +103,7 @@
         "name": "Abercrombie & Fitch Company",
         "px": 187.11,
         "shares": 19.4723,
-        "last_px": 181.37,
+        "last_px": 188.43,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -135,7 +135,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 161.692
+        "fx_exit": 161.609
     },
     {
         "date": "2026-12-02",
@@ -147,7 +147,7 @@
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
-        "curr_rs": 89,
+        "curr_rs": 88,
         "sector": "Consumer Defensive",
         "mcap": 6844564480,
         "mkt": "US",
@@ -162,7 +162,7 @@
         "name": "TOMY COMPANY LTD",
         "px": 5372.0,
         "shares": 100,
-        "last_px": 5277.0,
+        "last_px": 5106.0,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -175,7 +175,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 161.692
+        "fx_exit": 161.609
     },
     {
         "date": "2026-12-02",
@@ -183,7 +183,7 @@
         "name": "Charles River Laboratories Inte",
         "px": 362.55,
         "shares": 10.0496,
-        "last_px": 348.38,
+        "last_px": 352.73,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -202,7 +202,7 @@
         "name": "TG Therapeutics, Inc.",
         "px": 70.4,
         "shares": 51.7538,
-        "last_px": 65.78,
+        "last_px": 66.03,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -221,7 +221,7 @@
         "name": "SHISEIDO COMPANY LIMITED",
         "px": 4443.0,
         "shares": 100,
-        "last_px": 4109.0,
+        "last_px": 4063.0,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -235,7 +235,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 161.692
+        "fx_exit": 161.609
     },
     {
         "date": "2026-12-02",
@@ -243,7 +243,7 @@
         "name": "Acadia Healthcare Company, Inc.",
         "px": 35.37,
         "shares": 103.0102,
-        "last_px": 35.7,
+        "last_px": 36.36,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -300,7 +300,7 @@
         "name": "YOSHINOYA HOLDINGS CO LTD",
         "px": 5136.0,
         "shares": 100,
-        "last_px": 4970.0,
+        "last_px": 4940.0,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 98,
@@ -313,7 +313,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 161.692
+        "fx_exit": 161.609
     },
     {
         "date": "2026-12-02",
@@ -364,7 +364,7 @@
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 98,
-        "curr_rs": 99,
+        "curr_rs": 98,
         "sector": "Technology",
         "mcap": 7374265344,
         "mkt": "US",
@@ -392,7 +392,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 161.692
+        "fx_exit": 161.609
     },
     {
         "date": "2026-09-04",
