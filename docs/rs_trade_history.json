@@ -5,7 +5,7 @@
         "name": "Moderna, Inc.",
         "px": 145.55,
         "shares": 34.3525,
-        "last_px": 259.88,
+        "last_px": 253.07,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -24,7 +24,7 @@
         "name": "Okta, Inc.",
         "px": 209.11,
         "shares": 24.8838,
-        "last_px": 254.05,
+        "last_px": 246.62,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -43,7 +43,7 @@
         "name": "Glaukos Corporation",
         "px": 265.41,
         "shares": 13.7277,
-        "last_px": 274.43,
+        "last_px": 270.48,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -76,7 +76,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 162.736
+        "fx_exit": 162.831
     },
     {
         "date": "2026-12-02",
@@ -84,7 +84,7 @@
         "name": "SharkNinja, Inc.",
         "px": 256.05,
         "shares": 14.2295,
-        "last_px": 244.33,
+        "last_px": 238.45,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -103,7 +103,7 @@
         "name": "Abercrombie & Fitch Company",
         "px": 187.11,
         "shares": 19.4723,
-        "last_px": 184.36,
+        "last_px": 183.69,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -135,7 +135,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 162.736
+        "fx_exit": 162.831
     },
     {
         "date": "2026-12-02",
@@ -143,7 +143,7 @@
         "name": "e.l.f. Beauty, Inc.",
         "px": 119.99,
         "shares": 30.3648,
-        "last_px": 96.26,
+        "last_px": 95.58,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -175,7 +175,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 162.736
+        "fx_exit": 162.831
     },
     {
         "date": "2026-12-02",
@@ -183,7 +183,7 @@
         "name": "Charles River Laboratories Inte",
         "px": 362.55,
         "shares": 10.0496,
-        "last_px": 360.53,
+        "last_px": 357.05,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -202,7 +202,7 @@
         "name": "TG Therapeutics, Inc.",
         "px": 70.4,
         "shares": 51.7538,
-        "last_px": 63.83,
+        "last_px": 63.97,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -235,7 +235,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 162.736
+        "fx_exit": 162.831
     },
     {
         "date": "2026-12-02",
@@ -243,7 +243,7 @@
         "name": "Acadia Healthcare Company, Inc.",
         "px": 35.37,
         "shares": 103.0102,
-        "last_px": 36.17,
+        "last_px": 35.32,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 99,
@@ -262,7 +262,7 @@
         "name": "Roivant Sciences Ltd.",
         "px": 46.67,
         "shares": 78.0688,
-        "last_px": 42.63,
+        "last_px": 42.42,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 98,
@@ -281,11 +281,11 @@
         "name": "Box, Inc.",
         "px": 49.54,
         "shares": 73.546,
-        "last_px": 46.54,
+        "last_px": 46.04,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 98,
-        "curr_rs": 97,
+        "curr_rs": 98,
         "sector": "Technology",
         "mcap": 6796925952,
         "mkt": "US",
@@ -313,7 +313,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 162.736
+        "fx_exit": 162.831
     },
     {
         "date": "2026-12-02",
@@ -321,7 +321,7 @@
         "name": "Palo Alto Networks, Inc.",
         "px": 404.58,
         "shares": 9.0056,
-        "last_px": 522.92,
+        "last_px": 512.22,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 98,
@@ -341,7 +341,7 @@
         "name": "Chime Financial, Inc.",
         "px": 34.85,
         "shares": 104.5472,
-        "last_px": 32.97,
+        "last_px": 32.28,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 98,
@@ -360,7 +360,7 @@
         "name": "Qualys, Inc.",
         "px": 211.24,
         "shares": 17.248,
-        "last_px": 256.69,
+        "last_px": 246.6,
         "status": "OPEN",
         "tag": "🅱️ RS 核心",
         "entry_rs": 98,
@@ -392,7 +392,7 @@
         ],
         "cfg": "N20|trd1|liq0.35",
         "fx_entry": 160.71,
-        "fx_exit": 162.736
+        "fx_exit": 162.831
     },
     {
         "date": "2026-09-04",
